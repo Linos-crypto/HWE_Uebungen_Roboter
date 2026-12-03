@@ -1,8 +1,8 @@
 # HWE – Roboter
 
-Felix Mähr und Linus Kimpfler · Hardwareentwicklung · Stand: 22. Oktober 2026
+Felix Mähr und Linus Kimpfler · Hardwareentwicklung · Stand: 3. Dezember 2026
 
-> Hardware-Zwischenstand vor der geplanten PCB-Bestellung. Schaltplan und Layout sind nach Angabe der Projektgruppe erstellt. Das Projekt ist noch nicht abgeschlossen; Fertigung, Bestückung und Funktionsprüfung sind nicht als abgeschlossen dokumentiert.
+> **Aktueller Prototyp:** Der BMI323 störte die ISP-Programmierung des ATmega328P. Deshalb haben wir am Prototyp die SPI-Verbindung zum Sensor getrennt. **Nächste Platinenversion:** Der BMI323 soll zusammen mit dem OLED über I²C kommunizieren. Diese Änderung ist im KiCad-Layout bereits eingetragen, am neuen Board aber noch nicht als getestet dokumentiert.
 
 Eine eigene Steuerplatine für einen kleinen Roboter mit zwei unabhängig ansteuerbaren DC-Motoren: ATmega328P, zwei Motortreiber, BMI323 als vorgesehenem Bewegungssensor, drei Tastern und einem I²C-OLED.
 
@@ -23,7 +23,7 @@ Eine eigene Steuerplatine für einen kleinen Roboter mit zwei unabhängig ansteu
 
 ## Projektstand und Grundlagen
 
-Diese Dokumentation beschreibt den Hardwareentwurf, nicht einen bereits funktionsgeprüften Roboter. Firmware und Programmierung folgen in einer späteren Projektphase und sind hier nicht enthalten. Fahrfunktion, Displayausgabe und Sensorkommunikation sind nicht als getestet dokumentiert.
+Die Inbetriebnahme hat mit der ISP-Programmierung und einem ersten [Testprogramm für die Debug-LED](Source/Testprogramm/Testprogramm/main.c) begonnen. Die Trennung der SPI-Verbindung betrifft den aufgebauten Prototyp; die Pinbelegung weiter unten beschreibt den überarbeiteten Entwurf. Fahrbetrieb, Displayausgabe und Sensordaten sind noch nicht durch einen dokumentierten Funktionstest bestätigt.
 
 Grundlagen sind die bereitgestellten KiCad-Dateien, die Repository-Unterlagen, die Angaben der Projektgruppe und die [Semiversus-Aufgabenstellung](https://www.semiversus.com/hwe/teil1_und_teil2/uebersicht.html). Die detaillierten Anschlussangaben wurden aus dem hochgeladenen KiCad-Zwischenstand abgeleitet. Nach Änderungen müssen Tabellen, Abbildungen und HTML-BOM erneut abgeglichen werden. Ein vollständiger ERC-/DRC-Lauf wurde bei der Erstellung dieser Dokumentation nicht ausgeführt.
 
@@ -40,6 +40,8 @@ Grundlagen sind die bereitgestellten KiCad-Dateien, die Repository-Unterlagen, d
 | `HWE_Uebungen_Roboter/sym-lib-table` und `fp-lib-table` | Bibliothekseinbindung |
 | `HWE_Uebungen_Roboter/Images/` | SVG-Exporte |
 | `HWE_Uebungen_Roboter/bom/ibom.html` | Interaktive Bestückungshilfe |
+| [Testprogramm.atsln](Source/Testprogramm/Testprogramm.atsln) | Microchip-Studio-Projekt für den LED-Test |
+| [main.c](Source/Testprogramm/Testprogramm/main.c) | AVR-C-Quellcode für den ATmega328P |
 
 Das Projekt über die `.kicad_pro` öffnen und die Ordnerstruktur beibehalten. Die bereitgestellten Hauptdateien wurden mit KiCad 10.0 gespeichert. `${KIPRJMOD}` verweist auf das KiCad-Projektverzeichnis, nicht auf das Repository-Hauptverzeichnis. Eigene Bibliotheken müssen deshalb relativ zum Projekt auffindbar bleiben. Externe 3D-Modelle können zusätzliche lokale Pfadvariablen oder Bibliotheken benötigen; fehlende Modelle beweisen keinen elektrischen Fehler.
 
@@ -59,7 +61,7 @@ Der Schaltplan umfasst Versorgung, Mikrocontroller, zwei Motorstufen, Sensor, An
 | Versorgung | J2, U2 LM317, R1/R2, C1/C2 | Einspeisung und vorgesehene 3,3-V-Regelung |
 | Linker Motor | IC1 TB67H450AFNG, R3, J3 | Eigene Vollbrücke |
 | Rechter Motor | IC2 TB67H450AFNG, R4, J4 | Eigene Vollbrücke |
-| Bewegungssensor | MT1, vorgesehen: BMI323 | Beschleunigung und Drehrate über SPI |
+| Bewegungssensor | MT1, BMI323 | Beschleunigung und Drehrate; am Prototyp vom SPI getrennt, im neuen Entwurf über I²C |
 | Taster | SW1–SW3 | Eingänge gegen Masse |
 | Anzeige | U1, I²C-OLED | Vorgesehene spätere Anzeige |
 | Status | D1 und R6 | Separater LED-Ausgang |
@@ -76,7 +78,7 @@ R1 liegt zwischen LM317-OUT und ADJ, R2 zwischen ADJ und GND. Laut TI gilt mit t
 Vout = Vref × (1 + R2/R1) + Iadj × R2
 ```
 
-R1 und R2 sind noch nicht numerisch spezifiziert. Die tatsächliche Ausgangsspannung ist deshalb nicht allein durch den Netznamen nachgewiesen.
+Mit R1 = 120 Ω und R2 = 200 Ω ergibt sich ohne den kleinen ADJ-Strom rechnerisch `1,25 V × (1 + 200/120) ≈ 3,33 V`. Das ist der Sollwert, kein Messwert am Testpunkt TP2.
 
 > Offener Auslegungspunkt: Bei 5 V Eingang und 3,3 V Ausgang bleiben 1,7 V Reserve. Das mitgelieferte LM317-Datenblatt nennt in den empfohlenen Betriebsbedingungen mindestens 3 V Eingang-Ausgang-Differenz. Eine zuverlässige 3,3-V-Regelung ist damit für diese Eingangsspannung nicht allein durch das Datenblatt abgesichert.
 
@@ -84,19 +86,19 @@ Beispiel, kein Messwert: Bei angenommenen 100 mA und tatsächlich erreichten 3,3
 
 ### Motorstufen
 
-Jeder Motor erhält einen eigenen TB67H450AFNG. VM liegt an `+BATT`, VREF an `+3V3`, das Exposed Pad an GND. R3 beziehungsweise R4 verbinden RS mit GND. Da ihre Werte offen sind, wird keine konkrete Stromgrenze angegeben.
+Jeder Motor erhält einen eigenen TB67H450AFNG. VM liegt an `+BATT`, VREF an `+3V3`, das Exposed Pad an GND. R3 und R4 verbinden den jeweiligen RS-Anschluss über 0,33 Ω mit GND. Die tatsächliche Strombegrenzung wurde hier nicht messtechnisch bestätigt.
 
 IN1 und IN2 werden durch die in der Pinbelegung genannten Timer-fähigen Mikrocontrollerpins angesteuert. Ein zusätzlicher separater PWM-Eingang ist nicht vorgesehen dokumentiert. Die konkrete Ansteuerung folgt erst mit der Firmware. Motor-Nennstrom, Anlauf-/Blockierstrom, Widerstandsbelastbarkeit und Wärmeabfuhr sind noch zu bewerten.
 
 ### Sensor, Bedienelemente und Anzeige
 
-Bestückt werden soll der BMI323. Im 4-Draht-SPI-Betrieb nennt Bosch Pin 1 SDO, Pin 12 CSB, Pin 13 SCx und Pin 14 SDx. Pin 5 ist VDDIO, Pin 8 VDD, Pin 6 GNDIO und Pin 7 GND. Vorgesehen sind 3,3 V Versorgung. Pinbelegung, Padgeometrie und Orientierung müssen vor der Bestellung vollständig mit dem Originaldatenblatt abgeglichen werden; eine geprüfte Austauschbarkeit wird hier nicht behauptet.
+Am ersten Board teilten sich BMI323 und ISP-Stecker die SPI-Leitungen des ATmega328P. Bei der Programmierung trat mit angeschlossenem Sensor eine Störung auf. Wir haben deshalb die Verbindung **zum BMI323** getrennt, nicht die Verbindung zwischen ISP-Stecker J1 und Mikrocontroller. Der Sensor ist am so geänderten Prototyp nicht mehr über SPI ansprechbar.
 
-R5 ist als 100-kΩ-Pull-up für CS und R7 als 100-kΩ-Pull-up für RESET eingetragen. Der CS-Pull-up soll den Sensor bei nicht aktivem Mikrocontroller abwählen. SPI-Leitungen werden auch für ISP genutzt; der inaktive Sensorzustand ist deshalb bei der späteren Programmierung relevant.
+Für die nächste Version ist der BMI323 im [KiCad-Layout](HWE_Uebungen_Roboter/HWE_Uebungen_Roboter.kicad_pcb) an denselben I²C-Bus wie das OLED gelegt: MT1-Pad 13 an SCL (PC5), Pad 14 an SDA (PC4). Pad 1 (SDO) liegt an GND; Pad 12 (CSB) liegt weiterhin am Netz `CS` mit R5 als 100-kΩ-Pull-up. Für I²C muss CSB high bleiben: PC3 darf den Sensor nicht wie im früheren SPI-Betrieb auswählen. R7 ist der separate 100-kΩ-Reset-Pull-up des ATmega.
 
 SW1–SW3 schalten gegen Masse. Die Aufgabenstellung sieht interne Mikrocontroller-Pull-ups für definierte unbetätigte Pegel vor. Aktivierung und Entprellung sind noch keine implementierten Funktionen dieses Zwischenstands.
 
-Das OLED nutzt SDA/SCL gemeinsam mit J5. Vor Inbetriebnahme sind Modul-Pinfolge, Versorgung und vorhandene I²C-Pull-ups zu prüfen. Displayinhalte oder erfolgreiche Kommunikation sind nicht nachgewiesen.
+OLED und BMI323 teilen sich im neuen Entwurf SDA und SCL mit J5. Bei der Inbetriebnahme sind unterschiedliche Geräteadressen und die Pull-ups beider Busleitungen auf 3,3 V zu prüfen. Der Pull-up R5 an CSB ersetzt die I²C-Pull-ups nicht.
 
 ## Pinbelegung
 
@@ -108,12 +110,12 @@ Das OLED nutzt SDA/SCL gemeinsam mit J5. Vor Inbetriebnahme sind Modul-Pinfolge,
 | Linker Motor IN1 | PB2 / OC1B | 14 | Richtung 2 links → IC1 Pin 3 |
 | Rechter Motor IN2 | PD5 / OC0B | 9 | Richtung 1 rechts → IC2 Pin 2 |
 | Rechter Motor IN1 | PD6 / OC0A | 10 | Richtung 2 rechts → IC2 Pin 3 |
-| SPI MOSI | PB3 | 15 | MOSI, Sensor und ISP |
-| SPI MISO | PB4 | 16 | MISO, Sensor und ISP |
-| SPI SCK | PB5 | 17 | SCK, Sensor und ISP |
-| Sensor Chip Select | PC3 | 26 | CS |
-| I²C SDA | PC4 | 27 | SDA |
-| I²C SCL | PC5 | 28 | SCL |
+| ISP MOSI | PB3 | 15 | J1 Pin 4 |
+| ISP MISO | PB4 | 16 | J1 Pin 1 |
+| ISP SCK | PB5 | 17 | J1 Pin 3 |
+| Sensor-Modus | PC3 | 26 | CS → BMI323 CSB; für I²C high halten |
+| I²C SDA | PC4 | 27 | OLED, J5 und BMI323 Pad 14 (neuer Entwurf) |
+| I²C SCL | PC5 | 28 | OLED, J5 und BMI323 Pad 13 (neuer Entwurf) |
 | Reset | PC6 / RESET | 29 | RST |
 | UART RXD | PD0 | 30 | RXD |
 | UART TXD | PD1 | 31 | TXD |
@@ -174,16 +176,16 @@ Die BOM ordnet Referenzbezeichnungen den Bestückungspositionen zu. Sie übernim
 | --- | --- |
 | C3–C7 | Jeweils 100 nF |
 | R5, R7 | Jeweils 100 kΩ |
-| R1, R2 | R; Reglerbeschaltung noch zu spezifizieren |
-| R3, R4 | R; RS-Widerstände noch zu spezifizieren |
-| R6 | R; LED-Vorwiderstand noch zu spezifizieren |
-| C1, C2 | C; Kapazitäten noch zu spezifizieren |
+| R1, R2 | 120 Ω bzw. 200 Ω (LM317-Spannungsteiler) |
+| R3, R4 | Jeweils 0,33 Ω (Motorstrommessung an RS) |
+| R6 | 82 Ω (Vorwiderstand der Debug-LED) |
+| C1, C2 | 100 nF bzw. 1 µF (Reglerbeschaltung) |
 
 Bestellnummern, Toleranzen, Spannungsfestigkeit und Belastbarkeit gegebenenfalls ergänzen. Der vorgesehene BMI323 muss in den Bestückungsunterlagen eindeutig identifizierbar sein.
 
 ## Offene Punkte
 
-- [ ] R1–R4, R6, C1 und C2 festlegen und Schaltplan, PCB sowie BOM abgleichen.
+- [ ] An der nächsten Platine ISP mit angeschlossenem BMI323 erneut prüfen. Anschließend OLED und BMI323 auf dem gemeinsamen I²C-Bus getrennt ansprechen und die Ergebnisse protokollieren.
 - [ ] Reglerwahl bzw. 5-V-zu-3,3-V-Versorgung unter Last und Versorgungstoleranzen klären.
 - [ ] BMI323-Pinbelegung, Orientierung, Padgeometrie und Abblockung vollständig prüfen.
 - [ ] Motorströme einschließlich Anlauf/Blockieren ermitteln; Leiterbahnen, Vias und RS-Widerstände bewerten.
@@ -198,7 +200,11 @@ Leere Kästchen kennzeichnen fehlende dokumentierte Abschlussnachweise, nicht di
 
 Die `.gitignore` schließt Abgabeordner, lokale Einstellungen, Sicherungen, Sperren und temporäre Dateien aus. Projektdateien, Bibliotheken, Datenblätter, Bilder und HTML-BOM bleiben versioniert. Abgabe-ZIP-Dateien für die Lehrperson gehören nicht in den Repository-Inhalt.
 
-Nach Hardwarefreigabe werden Bestellung, Aufbau und Messprotokolle als tatsächlich durchgeführte Schritte ergänzt. Firmware und Programmierung werden erst in der späteren Projektphase dokumentiert. Der Entwicklungsstand bleibt von nachgewiesenen Testergebnissen getrennt.
+### Erster Firmwaretest: Debug-LED D1
+
+Das [Testprogramm](Source/Testprogramm/Testprogramm/main.c) setzt PB0 (Gehäusepin 12) als Ausgang. Bei High leuchtet D1 über R6 (82 Ω). Das Programm schaltet PB0 alle 500 ms um: Erwartet werden 0,5 s Licht und 0,5 s Pause, also ein Blinkzyklus pro Sekunde.
+
+Für den Test mit Microchip Studio liegt neben der [Projektmappe](Source/Testprogramm/Testprogramm.atsln) auch die [erzeugte HEX-Datei](Source/Testprogramm/Testprogramm/Debug/Testprogramm.hex) vor. Als ISP-Programmer ist der myAVR mySmartUSB light vorgesehen. Der Quellcode rechnet mit `F_CPU = 1000000UL` (interner 8-MHz-Oszillator mit Teiler 8). Die Blinkzeit stimmt nur, wenn der tatsächliche Controller-Takt dazu passt. Das erwartete Blinkmuster ist kein protokolliertes Messergebnis.
 
 ## Technische Unterlagen
 
