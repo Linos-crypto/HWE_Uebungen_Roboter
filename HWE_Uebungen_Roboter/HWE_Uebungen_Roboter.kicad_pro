@@ -603,7 +603,7 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "Images/",
       "pos_files": "",
       "specctra_dsn": "",
       "step": "",
@@ -870,7 +870,7 @@
         "uuid": "1bb058d1-8b17-4bc7-87e2-c14e966124d9"
       }
     ],
-    "used_designators": "",
+    "used_designators": "#PWR25,#PWR42-43",
     "variants": []
   },
   "sheets": [
