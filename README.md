@@ -17,9 +17,8 @@ Eine eigene Steuerplatine für einen kleinen Roboter mit zwei unabhängig ansteu
 5. [Pinbelegung](#pinbelegung)
 6. [Leiterplatte](#leiterplatte)
 7. [Stückliste und Bestückungshilfe](#stückliste-und-bestückungshilfe)
-8. [Offene Punkte](#offene-punkte)
-9. [Versionsverwaltung und nächste Projektphase](#versionsverwaltung-und-nächste-projektphase)
-10. [Technische Unterlagen](#technische-unterlagen)
+8. [Versionsverwaltung und nächste Projektphase](#versionsverwaltung-und-nächste-projektphase)
+9. [Technische Unterlagen](#technische-unterlagen)
 
 ## Projektstand und Grundlagen
 
@@ -182,19 +181,6 @@ Die BOM ordnet Referenzbezeichnungen den Bestückungspositionen zu. Sie übernim
 | C1, C2 | 100 nF bzw. 1 µF (Reglerbeschaltung) |
 
 Bestellnummern, Toleranzen, Spannungsfestigkeit und Belastbarkeit gegebenenfalls ergänzen. Der vorgesehene BMI323 muss in den Bestückungsunterlagen eindeutig identifizierbar sein.
-
-## Offene Punkte
-
-- [ ] An der nächsten Platine ISP mit angeschlossenem BMI323 erneut prüfen. Anschließend OLED und BMI323 auf dem gemeinsamen I²C-Bus getrennt ansprechen und die Ergebnisse protokollieren.
-- [ ] Reglerwahl bzw. 5-V-zu-3,3-V-Versorgung unter Last und Versorgungstoleranzen klären.
-- [ ] BMI323-Pinbelegung, Orientierung, Padgeometrie und Abblockung vollständig prüfen.
-- [ ] Motorströme einschließlich Anlauf/Blockieren ermitteln; Leiterbahnen, Vias und RS-Widerstände bewerten.
-- [ ] 6-mm-Randauflage, Bohrungen, Rahmenpassung und Steckerzugänglichkeit prüfen.
-- [ ] ERC und DRC mit Berichten ausführen; ignorierte Prüfkategorien gesondert bewerten.
-- [ ] Herstellergrenzen sowie finale Gerber-/Bohrdaten prüfen.
-- [ ] Nach Änderungen Bilder und HTML-BOM neu exportieren.
-
-Leere Kästchen kennzeichnen fehlende dokumentierte Abschlussnachweise, nicht die Behauptung, die Projektgruppe habe keinerlei Prüfung durchgeführt. Diese README ist keine elektrische oder fertigungstechnische Freigabe.
 
 ## Versionsverwaltung und nächste Projektphase
 
