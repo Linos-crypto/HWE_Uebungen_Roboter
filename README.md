@@ -6,7 +6,7 @@ Felix Mähr und Linus Kimpfler · Hardwareentwicklung · Stand: 3. Dezember 2026
 
 Eine eigene Steuerplatine für einen kleinen Roboter mit zwei unabhängig ansteuerbaren DC-Motoren: ATmega328P, zwei Motortreiber, BMI323 als vorgesehenem Bewegungssensor, drei Tastern und einem I²C-OLED.
 
-[Schaltplan](#schaltplan) · [PCB](#leiterplatte) · [Pinbelegung](#pinbelegung) · [HTML-BOM](HWE_Uebungen_Roboter/bom/ibom.html) · [Offene Punkte](#offene-punkte)
+[Schaltplan](#schaltplan) · [PCB](#leiterplatte) · [Pinbelegung](#pinbelegung) · [HTML-BOM](HWE_Uebungen_Roboter/bom/ibom.html)
 
 ## Inhaltsverzeichnis
 
