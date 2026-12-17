@@ -40,3 +40,11 @@ Desktop.ini
 # fp-lib-table, sym-lib-table und eigene Designregeln (.kicad_dru)
 # Datenblaetter, 3D-Modelle, Bilder, SVGs, PDFs und HTML-BOM
 # Fertigungsunterlagen und dokumentierte Pruefberichte
+
+# Lokale Agenten-Anweisungen
+AGENTS.md
+
+# Microchip Studio: lokale Einstellungen und Build-Dateien
+.vs/
+Debug/
+Release/
