@@ -1,0 +1,23 @@
+Roboter Motortest fuer Microchip Studio
+=====================================
+
+1. ZIP entpacken und Roboter_Motortest.cproj in Microchip Studio oeffnen
+   (File > Open > Project/Solution).
+2. Mit F7 kompilieren. Die HEX-Datei liegt in Debug oder Release.
+3. Tools > Device Programming oeffnen. Atmel-ICE, ATmega328P und ISP
+   auswaehlen und die HEX-Datei unter Memories programmieren.
+
+SW1 links (PC0): linker Motor an PB1/PB2 laeuft solange gedrueckt.
+SW3 rechts (PC2): rechter Motor an PD5/PD6 laeuft solange gedrueckt.
+SW2 Mitte (PC1): ein Tastendruck kehrt die Richtung beider Motoren um.
+Bei einem Richtungswechsel bleiben die Motoren 150 ms ausgeschaltet.
+Anschliessend laufen nur die Motoren, deren Taster noch gedrueckt ist.
+Die LED an PB0 zeigt an, dass mindestens ein Motor angesteuert wird.
+
+Nach dem Loslassen schaltet der Treiber auf STOP (Auslaufen).
+Zum ersten Ausprobieren die Raeder frei drehen lassen. Falls ein Rad
+bei VORWAERTS verkehrt dreht, LINKS_INVERTIERT oder RECHTS_INVERTIERT
+in main.c fuer den jeweiligen Motor auf 1 setzen.
+
+Voreinstellung: ATmega328P mit 1 MHz CPU-Takt.
+OLED: SSD1306, 128 x 64, I2C-Adresse 0x3C, SDA PC4 und SCL PC5.

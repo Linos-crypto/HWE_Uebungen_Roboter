@@ -1,0 +1,19 @@
+Roboter Tastertest fuer Microchip Studio
+======================================
+
+1. ZIP entpacken und Roboter_Tastertest.cproj in Microchip Studio oeffnen
+   (File > Open > Project/Solution).
+2. Build > Build Solution auswaehlen (F7).
+3. Tools > Device Programming oeffnen, Atmel-ICE, ATmega328P und ISP
+   auswaehlen. Unter Memories die erzeugte HEX-Datei im Ordner Debug
+   oder Release auswaehlen und programmieren.
+
+main.c ist auf 1 MHz CPU-Takt eingestellt. Bei abweichendem CPU-Takt
+F_CPU in main.c anpassen. Die Einstellung selbst aendert keine Fuses.
+
+OLED: SSD1306, 128 x 64, I2C-Adresse 0x3C, SDA PC4 und SCL PC5.
+Wenn dein funktionierendes Programm 0x3D nutzt, OLED_ADRESSE anpassen.
+
+SW1 PC0 = links, SW2 PC1 = Mitte, SW3 PC2 = rechts.
+Beim Druecken erscheint der Name des Tasters. Die Debug-LED an PB0
+leuchtet eine Sekunde. Ein weiterer Tastendruck startet die Sekunde neu.
